@@ -169,6 +169,24 @@ range(distancias) # si el rango es < 1e-6, es solo precisión numérica
 is.ultrametric(tr) # ahora TRUE
 
 sort(tr$tip.label)
+# como hay especies que no tienen información de la distribución las eliminaré de la filogenia
+
+inga.phy<- keep.tip(phy = tr, tip = spp)
+# Verificar magnitud del problema si no es ultramétrico
+distanciasinga <- dist.nodes(inga.phy)[1:length(inga.phy$tip.label), 1]
+range(distanciasinga) # si el rango es < 1e-6, es solo precisión numérica
+# Corregir extendiendo las ramas terminales
+# phy <- force.ultrametric(phy, method = "extend")
+is.ultrametric(inga.phy)
+inga.phy.fixed <- impose_min_brlen(phy = inga.phy, min_brlen = 1e-2, leave_BL0_terminals = FALSE)
+
+distanciasinga.fixed <- dist.nodes(inga.phy.fixed)[1:length(inga.phy.fixed$tip.label), 1]
+range(distanciasinga.fixed)
+is.ultrametric(inga.phy.fixed)
+min(inga.phy.fixed$edge.length)
+
+write.tree(inga.phy.fixed, file = "inga_species_filtrado.newick")
+trfn <- "inga_species_filtrado.newick"
 
 #######################################################
 # Geography file
@@ -223,11 +241,8 @@ spp <- tr$tip.label[which(tr$tip.label%in%inga.region$Merged)]
 
 #filtrar la tabla con las coincidencias
 inga.region.filtered <- inga.region[which(inga.region[,1]%in% spp),]
+class(inga.region.filtered)
 
-# columns with zeros
-which(apply(inga.region.filtered, 2, sum)!=0)
-
-inga.region.filtered <- inga.region.filtered[, which(apply(inga.region.filtered, 2, sum)!=0)]
 # converir a formato phylip
 
 row.names(inga.region.filtered) <- inga.region.filtered[,1]
@@ -236,6 +251,12 @@ head(inga.region.filtered)
 
 inga.region.filtered <- inga.region.filtered[, -1]
 
+# columns with zeros
+which(apply(inga.region.filtered, 2, sum)==0)
+
+inga.region.filtered <- inga.region.filtered[, which(apply(inga.region.filtered, 2, sum)!=0)]
+
+View(inga.region.filtered)
 first.line <- paste(nrow(inga.region.filtered), ncol(inga.region.filtered), paste0("(", paste(colnames(inga.region.filtered), collapse =  " "), ")"), sep =  "\t")
 
 second.line <- paste(row.names(inga.region.filtered), apply(inga.region.filtered, 1, paste0, collapse = ""),  sep= "\t")
@@ -255,7 +276,7 @@ max(rowSums(dfnums_to_numeric(tipranges@df)))
 
 # Set the maximum number of areas any species may occupy; this cannot be larger 
 # than the number of areas you set up, but it can be smaller.
-max_range_size = 5
+max_range_size = 6
 
 ####################################################
 ####################################################
@@ -304,24 +325,6 @@ numstates_from_numareas(numareas=10, maxareas=2, include_null_range=TRUE)
 # Also see Matzke (2014) for presentation of the 
 # DEC+J model.
 
-# como hay especies que no tienen información de la distribución las eliminaré de la filogenia
-
-inga.phy<- keep.tip(phy = tr, tip = spp)
-# Verificar magnitud del problema si no es ultramétrico
-distanciasinga <- dist.nodes(inga.phy)[1:length(inga.phy$tip.label), 1]
-range(distanciasinga) # si el rango es < 1e-6, es solo precisión numérica
-# Corregir extendiendo las ramas terminales
-# phy <- force.ultrametric(phy, method = "extend")
-is.ultrametric(inga.phy)
-inga.phy.fixed <- impose_min_brlen(phy = inga.phy, min_brlen = 1e-2, leave_BL0_terminals = FALSE)
-
-distanciasinga.fixed <- dist.nodes(inga.phy.fixed)[1:length(inga.phy.fixed$tip.label), 1]
-range(distanciasinga.fixed)
-is.ultrametric(inga.phy.fixed)
-min(inga.phy.fixed$edge.length)
-
-write.tree(inga.phy.fixed, file = "inga_species_filtrado.newick")
-trfn <- "inga_species_filtrado.newick"
 
 #######################################################
 #######################################################
@@ -526,7 +529,7 @@ if (runslow)
 #######################################################
 # PDF plots
 #######################################################
-pdffn = "Psychotria_DEC_vs_DEC+J_M0_unconstrained_v1.pdf"
+pdffn = "Inga_DEC_vs_DEC+J_M0_unconstrained_v1.pdf"
 pdf(file=pdffn, height=9, width=9)
 
 #######################################################
@@ -654,7 +657,7 @@ BioGeoBEARS_run_object = fix_BioGeoBEARS_params_minmax(BioGeoBEARS_run_object=Bi
 check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 
 runslow = TRUE
-resfn = "Psychotria_DIVALIKE_M0_unconstrained_v1.Rdata"
+resfn = "Inga_DIVALIKE_M0_unconstrained_v1.Rdata"
 if (runslow)
     {
     res = bears_optim_run(BioGeoBEARS_run_object)
@@ -772,13 +775,13 @@ if (runslow)
     resDIVALIKEj = res
     }
 
-pdffn = "Psychotria_DIVALIKE_vs_DIVALIKE+J_M0_unconstrained_v1.pdf"
+pdffn = "Inga_DIVALIKE_vs_DIVALIKE+J_M0_unconstrained_v1.pdf"
 pdf(file=pdffn, height=9, width=9)
 
 #######################################################
 # Plot ancestral states - DIVALIKE
 #######################################################
-analysis_titletxt ="BioGeoBEARS DIVALIKE on Psychotria M0_unconstrained"
+analysis_titletxt ="BioGeoBEARS DIVALIKE in Inga M0_unconstrained"
 
 # Setup
 results_object = resDIVALIKE
@@ -793,7 +796,7 @@ plot_BioGeoBEARS_results(results_object, analysis_titletxt, addl_params=list("j"
 #######################################################
 # Plot ancestral states - DIVALIKE+J
 #######################################################
-analysis_titletxt ="BioGeoBEARS DIVALIKE+J on Psychotria M0_unconstrained"
+analysis_titletxt ="BioGeoBEARS DIVALIKE+J on Inga M0_unconstrained"
 
 # Setup
 results_object = resDIVALIKEj
