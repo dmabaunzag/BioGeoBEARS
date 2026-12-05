@@ -153,7 +153,7 @@ getwd()
 # READ ARBOL
 
 #Cargar el árbol de TimeTree
-tr <-  read.tree("inga_species.nwk") 
+tr <-  read.tree("Gymnogeohagus_arbol.nwk") 
 tr
 
 plot(tr, cex=0.5)
@@ -170,23 +170,7 @@ is.ultrametric(tr) # ahora TRUE
 
 sort(tr$tip.label)
 # como hay especies que no tienen información de la distribución las eliminaré de la filogenia
-
-inga.phy<- keep.tip(phy = tr, tip = spp)
-# Verificar magnitud del problema si no es ultramétrico
-distanciasinga <- dist.nodes(inga.phy)[1:length(inga.phy$tip.label), 1]
-range(distanciasinga) # si el rango es < 1e-6, es solo precisión numérica
-# Corregir extendiendo las ramas terminales
-# phy <- force.ultrametric(phy, method = "extend")
-is.ultrametric(inga.phy)
-inga.phy.fixed <- impose_min_brlen(phy = inga.phy, min_brlen = 1e-2, leave_BL0_terminals = FALSE)
-
-distanciasinga.fixed <- dist.nodes(inga.phy.fixed)[1:length(inga.phy.fixed$tip.label), 1]
-range(distanciasinga.fixed)
-is.ultrametric(inga.phy.fixed)
-min(inga.phy.fixed$edge.length)
-
-write.tree(inga.phy.fixed, file = "inga_species_filtrado.newick")
-trfn <- "inga_species_filtrado.newick"
+trfn <- "Gymnogeohagus_arbol.nwk"
 
 #######################################################
 # Geography file
@@ -231,38 +215,8 @@ trfn <- "inga_species_filtrado.newick"
 #    In summary, you should collapse multiple specimens into species/lineages if 
 #    data indicates they are the same genetic population.
 ######################################################
-# distribución geográfica de Inga sensu # tomado de Dexter et al., «Dispersal Assembly of Rain Forest Tree Communities across the Amazon Basin».
-inga.region <- read.table("Inga_region.csv", sep= ";", head= T)
-dim(inga.region)
-head(inga.region)
-
-# examinar las especies que coinciden
-spp <- tr$tip.label[which(tr$tip.label%in%inga.region$Merged)]
-
-#filtrar la tabla con las coincidencias
-inga.region.filtered <- inga.region[which(inga.region[,1]%in% spp),]
-class(inga.region.filtered)
-
-# converir a formato phylip
-
-row.names(inga.region.filtered) <- inga.region.filtered[,1]
-
-head(inga.region.filtered)
-
-inga.region.filtered <- inga.region.filtered[, -1]
-
-# columns with zeros
-which(apply(inga.region.filtered, 2, sum)==0)
-
-inga.region.filtered <- inga.region.filtered[, which(apply(inga.region.filtered, 2, sum)!=0)]
-
-View(inga.region.filtered)
-first.line <- paste(nrow(inga.region.filtered), ncol(inga.region.filtered), paste0("(", paste(colnames(inga.region.filtered), collapse =  " "), ")"), sep =  "\t")
-
-second.line <- paste(row.names(inga.region.filtered), apply(inga.region.filtered, 1, paste0, collapse = ""),  sep= "\t")
-
-writeLines(c(first.line, second.line), con = "Inga_geog.data")
-geogfn <- "Inga_geog.data"
+# distribución geográfica de Gymnogeohagus
+geogfn <- "Areas_Gymnogeophagus.txt"
 
 # Look at the raw geography text file:
 moref(geogfn)
@@ -276,7 +230,7 @@ max(rowSums(dfnums_to_numeric(tipranges@df)))
 
 # Set the maximum number of areas any species may occupy; this cannot be larger 
 # than the number of areas you set up, but it can be smaller.
-max_range_size = 6
+max_range_size = 2
 
 ####################################################
 ####################################################
@@ -428,7 +382,7 @@ check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 # For a slow analysis, run once, then set runslow=FALSE to just 
 # load the saved result.
 runslow = TRUE
-resfn = "Inga_DEC_M0_unconstrained_v1.Rdata"
+resfn = "Gymnogeohagus_DEC_M0_unconstrained_v1.Rdata"
 if (runslow){
     res = bears_optim_run(BioGeoBEARS_run_object)
     res    
@@ -508,7 +462,7 @@ BioGeoBEARS_run_object$BioGeoBEARS_model_object@params_table["j","est"] = jstart
 BioGeoBEARS_run_object = fix_BioGeoBEARS_params_minmax(BioGeoBEARS_run_object=BioGeoBEARS_run_object)
 check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 
-resfn = "Inga_DEC+J_M0_unconstrained_v1.Rdata"
+resfn = "Gymnogeohagus_DEC+J_M0_unconstrained_v1.Rdata"
 runslow = TRUE
 if (runslow)
     {
@@ -529,7 +483,7 @@ if (runslow)
 #######################################################
 # PDF plots
 #######################################################
-pdffn = "Inga_DEC_vs_DEC+J_M0_unconstrained_v1.pdf"
+pdffn = "Gymnogeohagus_DEC_vs_DEC+J_M0_unconstrained_v1.pdf"
 pdf(file=pdffn, height=9, width=9)
 
 #######################################################
@@ -615,7 +569,7 @@ BioGeoBEARS_run_object$speedup = TRUE          # shorcuts to speed ML search; us
 BioGeoBEARS_run_object$use_optimx = TRUE    # if FALSE, use optim() instead of optimx();
 # if "GenSA", use Generalized Simulated Annealing, which seems better on high-dimensional
 # problems (5+ parameters), but seems to sometimes fail to optimize on simple problems
-BioGeoBEARS_run_object$num_cores_to_use = 1
+BioGeoBEARS_run_object$num_cores_to_use = 8
 BioGeoBEARS_run_object$force_sparse = FALSE    # force_sparse=TRUE causes pathology & isn't much faster at this scale
 
 # This function loads the dispersal multiplier matrix etc. from the text files into the model object. Required for these to work!
@@ -657,7 +611,7 @@ BioGeoBEARS_run_object = fix_BioGeoBEARS_params_minmax(BioGeoBEARS_run_object=Bi
 check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 
 runslow = TRUE
-resfn = "Inga_DIVALIKE_M0_unconstrained_v1.Rdata"
+resfn = "Gymnogeohagus_DIVALIKE_M0_unconstrained_v1.Rdata"
 if (runslow)
     {
     res = bears_optim_run(BioGeoBEARS_run_object)
@@ -700,7 +654,7 @@ BioGeoBEARS_run_object$speedup = TRUE          # shorcuts to speed ML search; us
 BioGeoBEARS_run_object$use_optimx = TRUE    # if FALSE, use optim() instead of optimx();
 # if "GenSA", use Generalized Simulated Annealing, which seems better on high-dimensional
 # problems (5+ parameters), but seems to sometimes fail to optimize on simple problems
-BioGeoBEARS_run_object$num_cores_to_use = 1
+BioGeoBEARS_run_object$num_cores_to_use = 8
 BioGeoBEARS_run_object$force_sparse = FALSE    # force_sparse=TRUE causes pathology & isn't much faster at this scale
 
 # This function loads the dispersal multiplier matrix etc. from the text files into the model object. Required for these to work!
@@ -757,7 +711,7 @@ BioGeoBEARS_run_object$BioGeoBEARS_model_object@params_table["j","max"] = 1.9999
 BioGeoBEARS_run_object = fix_BioGeoBEARS_params_minmax(BioGeoBEARS_run_object=BioGeoBEARS_run_object)
 check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 
-resfn = "Psychotria_DIVALIKE+J_M0_unconstrained_v1.Rdata"
+resfn = "Gymnogeohagus_DIVALIKE+J_M0_unconstrained_v1.Rdata"
 runslow = TRUE
 if (runslow)
     {
@@ -775,13 +729,13 @@ if (runslow)
     resDIVALIKEj = res
     }
 
-pdffn = "Inga_DIVALIKE_vs_DIVALIKE+J_M0_unconstrained_v1.pdf"
+pdffn = "Gymnogeohagus_DIVALIKE_vs_DIVALIKE+J_M0_unconstrained_v1.pdf"
 pdf(file=pdffn, height=9, width=9)
 
 #######################################################
 # Plot ancestral states - DIVALIKE
 #######################################################
-analysis_titletxt ="BioGeoBEARS DIVALIKE in Inga M0_unconstrained"
+analysis_titletxt ="BioGeoBEARS DIVALIKE in Gymnogeohagus M0_unconstrained"
 
 # Setup
 results_object = resDIVALIKE
@@ -796,7 +750,7 @@ plot_BioGeoBEARS_results(results_object, analysis_titletxt, addl_params=list("j"
 #######################################################
 # Plot ancestral states - DIVALIKE+J
 #######################################################
-analysis_titletxt ="BioGeoBEARS DIVALIKE+J on Inga M0_unconstrained"
+analysis_titletxt ="BioGeoBEARS DIVALIKE+J on Gymnogeohagus M0_unconstrained"
 
 # Setup
 results_object = resDIVALIKEj
@@ -877,7 +831,7 @@ BioGeoBEARS_run_object$speedup = TRUE          # shorcuts to speed ML search; us
 BioGeoBEARS_run_object$use_optimx = TRUE    # if FALSE, use optim() instead of optimx();
 # if "GenSA", use Generalized Simulated Annealing, which seems better on high-dimensional
 # problems (5+ parameters), but seems to sometimes fail to optimize on simple problems
-BioGeoBEARS_run_object$num_cores_to_use = 1
+BioGeoBEARS_run_object$num_cores_to_use = 8
 BioGeoBEARS_run_object$force_sparse = FALSE    # force_sparse=TRUE causes pathology & isn't much faster at this scale
 
 # This function loads the dispersal multiplier matrix etc. from the text files into the model object. Required for these to work!
@@ -926,7 +880,7 @@ BioGeoBEARS_run_object = fix_BioGeoBEARS_params_minmax(BioGeoBEARS_run_object=Bi
 check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 
 runslow = TRUE
-resfn = "Psychotria_BAYAREALIKE_M0_unconstrained_v1.Rdata"
+resfn = "Gymnogeohagus_BAYAREALIKE_M0_unconstrained_v1.Rdata"
 if (runslow)
     {
     res = bears_optim_run(BioGeoBEARS_run_object)
@@ -967,7 +921,7 @@ BioGeoBEARS_run_object$include_null_range = TRUE    # set to FALSE for e.g. DEC*
 BioGeoBEARS_run_object$on_NaN_error = -1e50    # returns very low lnL if parameters produce NaN error (underflow check)
 BioGeoBEARS_run_object$speedup = TRUE          # shorcuts to speed ML search; use FALSE if worried (e.g. >3 params)
 BioGeoBEARS_run_object$use_optimx = "GenSA"
-BioGeoBEARS_run_object$num_cores_to_use = 1
+BioGeoBEARS_run_object$num_cores_to_use = 8
 BioGeoBEARS_run_object$force_sparse = FALSE    # force_sparse=TRUE causes pathology & isn't much faster at this scale
 
 # This function loads the dispersal multiplier matrix etc. from the text files into the model object. Required for these to work!
@@ -1045,7 +999,7 @@ BioGeoBEARS_run_object$BioGeoBEARS_model_object@params_table["j","max"] = 0.9999
 BioGeoBEARS_run_object = fix_BioGeoBEARS_params_minmax(BioGeoBEARS_run_object=BioGeoBEARS_run_object)
 check_BioGeoBEARS_run(BioGeoBEARS_run_object)
 
-resfn = "Psychotria_BAYAREALIKE+J_M0_unconstrained_v1.Rdata"
+resfn = "Gymnogeohagus_BAYAREALIKE+J_M0_unconstrained_v1.Rdata"
 runslow = TRUE
 if (runslow)
     {
@@ -1061,13 +1015,13 @@ if (runslow)
     resBAYAREALIKEj = res
     }
 
-pdffn = "Psychotria_BAYAREALIKE_vs_BAYAREALIKE+J_M0_unconstrained_v1.pdf"
+pdffn = "Gymnogeohagus_BAYAREALIKE_vs_BAYAREALIKE+J_M0_unconstrained_v1.pdf"
 pdf(file=pdffn, height=9, width=9)
 
 #######################################################
 # Plot ancestral states - BAYAREALIKE
 #######################################################
-analysis_titletxt ="BioGeoBEARS BAYAREALIKE on Psychotria M0_unconstrained"
+analysis_titletxt ="BioGeoBEARS BAYAREALIKE on Gymnogeohagus M0_unconstrained"
 
 # Setup
 results_object = resBAYAREALIKE
@@ -1082,7 +1036,7 @@ plot_BioGeoBEARS_results(results_object, analysis_titletxt, addl_params=list("j"
 #######################################################
 # Plot ancestral states - BAYAREALIKE+J
 #######################################################
-analysis_titletxt ="BioGeoBEARS BAYAREALIKE+J on Psychotria M0_unconstrained"
+analysis_titletxt ="BioGeoBEARS BAYAREALIKE+J on Gymnogeohagus M0_unconstrained"
 
 # Setup
 results_object = resBAYAREALIKEj
