@@ -1,0 +1,21 @@
+20 7 TR PT LU UU LP PA IG
+Gtaroba 0000001
+Gche 0000100
+Gsetequedas 0000100
+Grhabdotus 1100000
+Gterrapurpura 0010000
+Gnewspecies 0010000
+Gmeridionalis 0010000
+Ggymnogenys 1100000
+Glipokarenos 0001000
+Gconstellatus 0010000
+Gmissioneiro 0010000
+Gaustralis 0010100
+Gjaryi 0000100
+Gcaaguazuensis 0000010
+Gmekinos 0010000
+Gpseudolabiatus 0010000
+Gtiraparae 0010000
+Glabiatus 0100000
+Glacustris 1000000
+Gbalzanii 0000110
